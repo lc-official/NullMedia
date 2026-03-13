@@ -1,0 +1,39 @@
+import axios, { type AxiosInstance, type AxiosResponse } from 'axios'
+import type { ApiResponse, ApiError } from '@/types'
+
+const api: AxiosInstance = axios.create({
+  baseURL: '/api',
+  timeout: 10000
+})
+
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token')
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  }
+)
+
+api.interceptors.response.use(
+  (response: AxiosResponse) => response.data,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  }
+)
+
+export default api as {
+  get<T = ApiResponse>(url: string, config?: object): Promise<T>
+  post<T = ApiResponse>(url: string, data?: object, config?: object): Promise<T>
+  put<T = ApiResponse>(url: string, data?: object, config?: object): Promise<T>
+  delete<T = ApiResponse>(url: string, config?: object): Promise<T>
+}

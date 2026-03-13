@@ -1,0 +1,570 @@
+basePath: /api
+definitions:
+  model.Code:
+    properties:
+      code:
+        type: string
+      created_at:
+        type: string
+      hwid:
+        type: string
+      id:
+        type: string
+      is_whitelist:
+        type: boolean
+      product:
+        $ref: '#/definitions/model.Product'
+      product_id:
+        type: string
+      status:
+        $ref: '#/definitions/model.CodeStatus'
+      updated_at:
+        type: string
+    type: object
+  model.CodeStatus:
+    enum:
+    - unused
+    - used
+    - banned
+    type: string
+    x-enum-varnames:
+    - CodeStatusUnused
+    - CodeStatusUsed
+    - CodeStatusBanned
+  model.CreateProductRequest:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  model.GenerateCodesRequest:
+    properties:
+      count:
+        maximum: 1000
+        minimum: 1
+        type: integer
+      is_whitelist:
+        type: boolean
+      product_id:
+        type: string
+    required:
+    - count
+    - product_id
+    type: object
+  model.LoginRequest:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  model.LoginResponse:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/model.User'
+    type: object
+  model.Product:
+    properties:
+      codes:
+        items:
+          $ref: '#/definitions/model.Code'
+        type: array
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      status:
+        type: boolean
+      updated_at:
+        type: string
+    type: object
+  model.UpdateCodeRequest:
+    properties:
+      hwid:
+        type: string
+      is_whitelist:
+        type: boolean
+      status:
+        type: string
+    type: object
+  model.UpdateProductRequest:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+      status:
+        type: boolean
+    type: object
+  model.User:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      role:
+        type: string
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  model.VerifyRequest:
+    properties:
+      code:
+        type: string
+      hwid:
+        type: string
+      product:
+        type: string
+    type: object
+  model.VerifyResponse:
+    properties:
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@next-media.com
+    name: API Support
+  description: 管理平台API文档
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Next Media API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: 使用用户名和密码登录系统
+      parameters:
+      - description: 登录请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 用户登录
+      tags:
+      - 认证
+  /auth/profile:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前登录用户的个人信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取用户信息
+      tags:
+      - 认证
+  /codes:
+    get:
+      consumes:
+      - application/json
+      description: 获取验证码列表，可按产品ID筛选
+      parameters:
+      - description: 产品ID
+        in: query
+        name: product_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              items:
+                $ref: '#/definitions/model.Code'
+              type: array
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取验证码列表
+      tags:
+      - 验证码管理
+  /codes/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 删除指定验证码
+      parameters:
+      - description: 验证码ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 删除验证码
+      tags:
+      - 验证码管理
+    put:
+      consumes:
+      - application/json
+      description: 更新验证码信息
+      parameters:
+      - description: 验证码ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 更新验证码请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateCodeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Code'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 更新验证码
+      tags:
+      - 验证码管理
+  /codes/generate:
+    post:
+      consumes:
+      - application/json
+      description: 为指定产品批量生成验证码
+      parameters:
+      - description: 生成验证码请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.GenerateCodesRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 批量生成验证码
+      tags:
+      - 验证码管理
+  /products:
+    get:
+      consumes:
+      - application/json
+      description: 获取所有产品列表
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              items:
+                $ref: '#/definitions/model.Product'
+              type: array
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 获取产品列表
+      tags:
+      - 产品管理
+    post:
+      consumes:
+      - application/json
+      description: 创建新产品
+      parameters:
+      - description: 创建产品请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.CreateProductRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Product'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 创建产品
+      tags:
+      - 产品管理
+  /products/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 删除指定产品
+      parameters:
+      - description: 产品ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 删除产品
+      tags:
+      - 产品管理
+    put:
+      consumes:
+      - application/json
+      description: 更新产品信息
+      parameters:
+      - description: 产品ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 更新产品请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.UpdateProductRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Product'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: 更新产品
+      tags:
+      - 产品管理
+  /security/public-key:
+    get:
+      consumes:
+      - application/json
+      description: 获取用于加密验证请求的RSA公钥
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 获取RSA公钥
+      tags:
+      - 安全API
+  /security/verify:
+    post:
+      consumes:
+      - application/json
+      description: 使用RSA加密数据验证验证码（需先用公钥加密请求数据）
+      parameters:
+      - description: 验证请求（RSA加密）
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.VerifyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.VerifyResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 验证验证码
+      tags:
+      - 安全API
+schemes:
+- http
+- https
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
