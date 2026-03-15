@@ -16,7 +16,10 @@
       row-key="id"
     >
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'status'">
+        <template v-if="column.key === 'id'">
+          {{ record.id }}
+        </template>
+        <template v-else-if="column.key === 'status'">
           <a-tag :color="record.status ? 'success' : 'error'">
             {{ record.status ? "启用" : "禁用" }}
           </a-tag>
@@ -84,8 +87,9 @@ const editingProduct = ref<Product | null>(null);
 const saving = ref(false);
 
 const columns = [
+  { title: "ID", dataIndex: "id", key: "id", width: 400 },
   { title: "名称", dataIndex: "name", key: "name" },
-  { title: "描述", dataIndex: "description", key: "description" },
+  { title: "描述", dataIndex: "description", key: "description", width: 500 },
   { title: "状态", dataIndex: "status", key: "status" },
   { title: "创建时间", dataIndex: "created_at", key: "created_at" },
   { title: "操作", key: "action", width: 150 },
