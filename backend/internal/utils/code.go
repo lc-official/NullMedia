@@ -2,7 +2,6 @@ package utils
 
 import (
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
 )
 
@@ -32,10 +31,4 @@ func GenerateCode() (string, error) {
 		return "", err
 	}
 	return part1 + "-" + part2 + "-" + part3 + "-" + part4, nil
-}
-
-func Hash(str string) string {
-	hash := sha256.New()
-	hash.Write([]byte(str))
-	return hex.EncodeToString(hash.Sum(nil))
 }

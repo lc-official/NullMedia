@@ -70,12 +70,7 @@ func (s *CodeService) GetAllProductsUsageStats(days int) ([]model.AllProductsUsa
 	return s.usageRepo.GetAllProductsUsageStats(days)
 }
 
-func (s *CodeService) Hash(productID, codeStr, hwid, nonce string) string {
-	hashStr := utils.Hash(productID + codeStr + hwid + nonce)
-	return hashStr
-}
-
-func (s *CodeService) Verify(productID uuid.UUID, codeStr, hwid, nonce, hash string) (*model.VerifyResponse, error) {
+func (s *CodeService) Verify(productID uuid.UUID, codeStr, hwid string) (*model.VerifyResponse, error) {
 	code, err := s.repo.FindByProductAndCode(productID, codeStr)
 	if err != nil {
 		return nil, err
@@ -129,14 +124,6 @@ func (s *CodeService) Verify(productID uuid.UUID, codeStr, hwid, nonce, hash str
 		return &model.VerifyResponse{
 			Success: false,
 			Message: "hwid mismatch",
-		}, nil
-	}
-
-	hashStr := s.Hash(productID.String(), codeStr, hwid, nonce)
-	if hash != hashStr {
-		return &model.VerifyResponse{
-			Success: false,
-			Message: "hash mismatch",
 		}, nil
 	}
 

@@ -57,8 +57,6 @@ type VerifyRequest struct {
 	ProductID string `json:"product" binding:"required,uuid"`
 	Code      string `json:"code"`
 	HWID      string `json:"hwid"`
-	NOnce     string `json:"nonce" binding:"required"`
-	Hash      string `json:"hash" binding:"required"`
 }
 
 type VerifyResponse struct {

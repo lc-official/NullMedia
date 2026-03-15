@@ -62,7 +62,7 @@ func (h *SecurityHandler) Verify(c *gin.Context) {
 		return
 	}
 
-	result, err := h.codeService.Verify(productID, req.Code, req.HWID, req.NOnce, req.Hash)
+	result, err := h.codeService.Verify(productID, req.Code, req.HWID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
